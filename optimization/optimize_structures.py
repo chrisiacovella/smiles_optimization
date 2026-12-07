@@ -11,8 +11,17 @@ from ase.io import write
 from aimnet.calculators import AIMNet2ASE
 import json
 
-input_file  = "../dataset_parsing/smiles_output/smiles_not_in_mbis.json"
+from modelforge.curate import Record, SourceDataset
+from modelforge.curate.properties import *
+from tqdm import tqdm
+import numpy as np
+import os
 
+input_file  = "../dataset_parsing/smiles_output/smiles_not_in_mbis.json"
+output_dir = "./optimized_structures"
+output_file = "optimized_structures.hdf5"
+
+dataset = SourceDataset(name="opt_structres")
 with open(input_file, "r") as f:
     smiles_list = json.load(f)
 
@@ -28,13 +37,24 @@ def smiles_to_ase_atoms(smiles):
         conformers_ASE.append(atoms)
     return conformers_ASE
 
+def create_record(smiles: str, ase_mol: Atoms)-> Record:
+    record = Record(name=smiles)
+    #extract atomic numbers from the atoms
+
+    atomic_numbers = AtomicNumbers(value=ase_mol.numbers.reshape(-1,1))
+    positions = Positions(value=ase_mol.positions.reshape(1,-1,3), units="angstroms")
+    energies = Energies(value=np.array(ase_mol.get_potential_energy()).reshape(1,1)*96.485, units="kilojoules_per_mole")
+    smiles_metadata = MetaData(name="smiles", value=smiles)
+
+    record.add_properties([atomic_numbers, positions, energies, smiles_metadata])
+    return record
+
 calc = AIMNet2ASE("aimnet2")
 
 
-for smile in smiles_list[0:1]:
-    print(smile)
+for smiles in tqdm(smiles_list):
 
-    conformers_ASE = smiles_to_ase_atoms(smile)
+    conformers_ASE = smiles_to_ase_atoms(smiles)
     energy_old = None
     lowest_energy_conformer = None
 
@@ -42,7 +62,6 @@ for smile in smiles_list[0:1]:
         molecule.calc = calc
         optimizer = BFGS(molecule)
         optimizer.run(fmax=0.05)
-
         energy = molecule.get_potential_energy()
         if energy_old is not None:
             if energy < energy_old:
@@ -51,5 +70,15 @@ for smile in smiles_list[0:1]:
             lowest_energy_conformer = molecule
             energy_old = energy
 
+
+    record = create_record(smiles=smiles, ase_mol=lowest_energy_conformer)
+    dataset.add_record(record)
+
     # save the lowest energy conformer to a file
-    write(f"optimized_{smile}.xyz", lowest_energy_conformer)
+    #write(f"optimized_{smile}.xyz", lowest_energy_conformer)
+
+os.makedirs(output_dir, exist_ok=True)
+dataset.to_hdf5(file_path=output_dir, file_name=output_file)
+
+print("total_records: ", dataset.total_records())
+#dataset._remove_local_db()

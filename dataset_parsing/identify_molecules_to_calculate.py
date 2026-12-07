@@ -73,21 +73,25 @@ smiles_found_association = {}
 
 logger.info("Comparing the molecules in the training/validation againsts available mbis systems.")
 for smiles in tqdm(targets_molecules.keys()):
-    mol_targets= targets_molecules[smiles]
-    found = False
-    for mbis_smiles in mbis_molecules.keys():
-        mol_mbis = mbis_molecules[mbis_smiles]
+    # always skip water in these
+    if not smiles == "O":
+        mol_targets= targets_molecules[smiles]
+        found = False
+        for mbis_smiles in mbis_molecules.keys():
+            mol_mbis = mbis_molecules[mbis_smiles]
 
-        # since the smiles might not exactly be the same, we can just compare the molecules
-        # although in this case it seems that just comparing the smiles strings would work for most
-        # note that for a few molecules we have multiple entries for each; we will just take the first we encounter
-        if mol_targets == mol_mbis and found == False:
-            smiles_found_association[smiles] = mbis_smiles
-            smiles_found.append(smiles)
-            found = True
-            continue
-    if found == False:
-        smiles_not_found.append(smiles)
+            # since the smiles might not exactly be the same, we can just compare the molecules
+            # although in this case it seems that just comparing the smiles strings would work for most
+            # note that for a few molecules we have multiple entries for each; we will just take the first we encounter
+            if mol_targets == mol_mbis and found == False:
+                smiles_found_association[smiles] = mbis_smiles
+                smiles_found.append(smiles)
+                found = True
+                continue
+        if found == False:
+            smiles_not_found.append(smiles)
+
+
 
 logger.info(f"Number of smiles found in mbis dataset: {len(smiles_found)}")
 logger.info(f"Number of smiles NOT found in mbis dataset: {len(smiles_not_found)}")
