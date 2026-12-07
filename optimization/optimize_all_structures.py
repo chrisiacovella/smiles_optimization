@@ -17,11 +17,12 @@ from tqdm import tqdm
 import numpy as np
 import os
 
-input_file  = "../dataset_parsing/smiles_output/smiles_not_in_mbis.json"
+input_file  = "../dataset_parsing/smiles_output/smiles_training_validation.json"
 output_dir = "./optimized_structures"
-output_file = "optimized_structures.hdf5"
+output_file = "optimized_structures_all.hdf5"
 
-dataset = SourceDataset(name="opt_structres")
+dataset = SourceDataset(name="opt_structures_all")
+smiles_list = []
 with open(input_file, "r") as f:
     smiles_list = json.load(f)
 
@@ -54,7 +55,7 @@ calc = AIMNet2ASE("aimnet2")
 
 for smiles in tqdm(smiles_list):
 
-    conformers_ASE = smiles_to_ase_atoms(smiles)
+    conformers_ASE = smiles_to_ase_atoms(smiles, max_conformers=20)
     energy_old = None
     lowest_energy_conformer = None
     best_iteration = 0
@@ -84,4 +85,4 @@ os.makedirs(output_dir, exist_ok=True)
 dataset.to_hdf5(file_path=output_dir, file_name=output_file)
 
 print("total_records: ", dataset.total_records())
-#dataset._remove_local_db()
+dataset._remove_local_db()

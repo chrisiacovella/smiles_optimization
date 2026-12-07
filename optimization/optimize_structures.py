@@ -21,7 +21,7 @@ input_file  = "../dataset_parsing/smiles_output/smiles_not_in_mbis.json"
 output_dir = "./optimized_structures"
 output_file = "optimized_structures.hdf5"
 
-dataset = SourceDataset(name="opt_structres")
+dataset = SourceDataset(name="opt_structures")
 with open(input_file, "r") as f:
     smiles_list = json.load(f)
 
@@ -84,4 +84,4 @@ os.makedirs(output_dir, exist_ok=True)
 dataset.to_hdf5(file_path=output_dir, file_name=output_file)
 
 print("total_records: ", dataset.total_records())
-#dataset._remove_local_db()
+dataset._remove_local_db()
