@@ -13,8 +13,8 @@ output_dir = "./smiles_output"
 os.makedirs(output_dir, exist_ok=True)
 
 # load up the aggregated dataset and the training/validation datasets
-training_targets = "/Users/cri/Documents/Projects-msk/mbis_charges/targets_4Dec2026/training-set.json"
-validation_targets = "/Users/cri/Documents/Projects-msk/mbis_charges/targets_4Dec2026/validation-set.json"
+training_targets = "./targets_4Dec2026/training-set.json"
+validation_targets = "./targets_4Dec2026/validation-set.json"
 aggregated_dataset = "./qc_dataset/aggregated.json"
 
 with open(aggregated_dataset, "r") as f:
