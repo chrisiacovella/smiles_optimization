@@ -26,11 +26,11 @@ with open(input_file, "r") as f:
     smiles_list = json.load(f)
 
 
-def smiles_to_ase_atoms(smiles):
+def smiles_to_ase_atoms(smiles, max_conformers=5):
     from openff.toolkit.topology import Molecule
 
     mol = Molecule.from_smiles(smiles)
-    mol.generate_conformers(n_conformers=5)
+    mol.generate_conformers(n_conformers=max_conformers)
     conformers_ASE = []
     for conformer in mol.conformers:
         atoms = Atoms(symbols=[atom.symbol for atom in mol.atoms], positions=conformer)
@@ -57,8 +57,10 @@ for smiles in tqdm(smiles_list):
     conformers_ASE = smiles_to_ase_atoms(smiles)
     energy_old = None
     lowest_energy_conformer = None
-
-    for molecule in conformers_ASE:
+    best_iteration = 0
+    print("examining: ", smiles)
+    for i, molecule in enumerate(conformers_ASE):
+        print("iteration: ", i)
         molecule.calc = calc
         optimizer = BFGS(molecule)
         optimizer.run(fmax=0.05)
@@ -66,10 +68,11 @@ for smiles in tqdm(smiles_list):
         if energy_old is not None:
             if energy < energy_old:
                 lowest_energy_conformer = molecule
+                best_iteration = i
         else:
             lowest_energy_conformer = molecule
             energy_old = energy
-
+    print("best iteration: ", best_iteration)
 
     record = create_record(smiles=smiles, ase_mol=lowest_energy_conformer)
     dataset.add_record(record)

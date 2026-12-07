@@ -57,6 +57,9 @@ for smiles in tqdm(smiles_in_targets.keys()):
     mol = Molecule.from_smiles(smiles, allow_undefined_stereo=True)
     targets_molecules[smiles] =  mol
 
+# save all the molecules in the targets to file
+with open(f"{output_dir}/smiles_training_validation.json", "w") as f:
+    json.dump(smiles_in_targets, f, indent=4)
 
 # Since we have the canonical_isomeric_explicit_hydrogen_mapped_smiles we will use those for the mbis charges
 mbis_molecules = {}
@@ -99,7 +102,7 @@ logger.info(f"Number of smiles NOT found in mbis dataset: {len(smiles_not_found)
 # save these to a json file for usage later
 # we will save the smiles_found_association, in case there isn't an exact match
 with open(f"{output_dir}/smiles_in_mbis.json", "w") as f:
-    json.dump(smiles_found_association, f)
+    json.dump(smiles_found_association, f, indent=4)
 
 with open(f"{output_dir}/smiles_not_in_mbis.json", "w") as f:
-    json.dump(smiles_not_found, f)
+    json.dump(smiles_not_found, f, indent=4)
