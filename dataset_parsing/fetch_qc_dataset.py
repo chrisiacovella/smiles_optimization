@@ -54,7 +54,7 @@ for spec in specs:
             if spec == "entry":
                 logger.info(f"Fetching {len(to_fetch)} entries for {spec}")
                 for entry in tqdm(ds.iterate_entries(to_fetch), total=len(to_fetch)):
-                    db[entry.dict()["name"]] = entry
+                    db[entry.model_dump()["name"]] = entry
             else:
                 logger.info(f"Fetching {len(to_fetch)} entries for {spec}")
 
