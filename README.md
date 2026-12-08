@@ -5,6 +5,9 @@ identify which molecules from the Sage training/validation sets are not present 
 and then perform optimization of those molecules using Aimnet2 in preparation for DFT calculation 
 to get MBIS charges. 
 
+`MLPepper RECAP Optimized Fragments v1.0`
+* https://github.com/openforcefield/qca-dataset-submission/tree/master/submissions/2024-07-26-MLPepper-RECAP-Optimized-Fragments-v1.0
+
 The scripts are organized as follows:
 ## smiles_optimization/dataset_parsing
 ### fetch_qc_dataset.py
